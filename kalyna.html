@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Калина">
+<meta name="theme-color" content="#86bdd7">
+<title>Калина</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#86bdd7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+body{position:fixed;inset:0}
+#bg{position:fixed;inset:0;background:
+ radial-gradient(ellipse 75% 40% at 0% 68%,#f49ac8 0,transparent 100%),
+ radial-gradient(ellipse 85% 45% at 100% 90%,#b4e3b4 0,transparent 100%),
+ radial-gradient(ellipse 80% 30% at 60% 20%,#7cc3e4 0,transparent 100%),
+ linear-gradient(180deg,#86bdd7 0,#7fc2df 22%,#aac8e6 45%,#e8b4d6 70%,#f5a9c8 100%)}
+#safe{position:fixed;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0}
+#stage{position:absolute;left:50%;top:50%;width:calc(676*var(--u));height:calc(1190*var(--u));transform:translate(-50%,-50%)}
+.el{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));translate:calc(var(--dx,0)*var(--u)) calc(var(--dy,0)*var(--u))}
+#card{border-radius:calc(46*var(--u));background:linear-gradient(175deg,#ffffff8c,#ffffff80 50%,#ffffff88)}
+#next{border-radius:calc(32*var(--u));background:#ffffff80}
+#photo{border-radius:calc(32*var(--u));background:#ffffff80}
+#ribbon{overflow:hidden;background:linear-gradient(90deg,#adeea0,#70ced3);color:#000;display:flex;align-items:center}
+#track{display:flex;white-space:nowrap;font-size:calc(23.5*var(--u));font-weight:500;will-change:transform}
+#track span{padding-right:calc(60*var(--u))}
+#more{border:0;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u))}
+#more i{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:50%;background:#fff}
+#dots i{position:absolute;top:0;width:calc(14*var(--u));height:calc(14*var(--u));border-radius:50%;background:#ffffff66}
+#dots i:first-child{background:#fff}
+.edit .el{outline:2px dashed #0008;outline-offset:2px}
+#menu,#done{position:fixed;z-index:5;display:none}
+#menu{inset:0;background:#0004;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#sheet{width:100%;max-width:420px;border-radius:18px;overflow:hidden;background:#f7f7f9}
+#sheet button{display:block;width:100%;padding:17px;border:0;border-bottom:1px solid #ddd;background:none;font:17px -apple-system,sans-serif;color:#000}
+#done{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));border:0;border-radius:30px;background:#000;color:#fff;padding:13px 34px;font:600 17px -apple-system,sans-serif}
+.open #menu{display:flex}
+.edit #done{display:block}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="safe">
+ <div id="stage">
+  <div class="el" id="next" style="--x:644;--y:258;--w:559;--h:714"></div>
+  <div class="el" id="card" style="--x:58;--y:214;--w:559;--h:810">
+   <div class="el" id="photo" style="--x:26;--y:101;--w:238;--h:296"></div>
+   <div class="el" id="ribbon" style="--x:0;--y:573;--w:559;--h:47"><div id="track"></div></div>
+   <button class="el" id="more" aria-label="Меню" style="--x:484;--y:714;--w:50;--h:50"><i></i><i></i><i></i></button>
+  </div>
+  <div class="el" id="dots" style="--x:291;--y:1066;--w:127;--h:14">
+   <i style="left:0"></i><i style="left:calc(28*var(--u))"></i><i style="left:calc(56*var(--u))"></i><i style="left:calc(85*var(--u))"></i><i style="left:calc(113*var(--u))"></i>
+  </div>
+ </div>
+</div>
+<div id="menu"><div id="sheet">
+ <button id="move">Змінити розташування</button>
+ <button id="reset">Повернути як було</button>
+ <button id="close">Скасувати</button>
+</div></div>
+<button id="done">Готово</button>
+<script>
+const $=id=>document.getElementById(id), body=document.body, safe=$('safe'), track=$('track');
+const song="Ой у лузі червона калина похилилася, чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, а ми нашу славну Україну, гей-гей, розвеселимо! ✦ "+
+"Марширують наші добровольці у кривавий тан, визволяти братів-українців з московських кайдан. А ми наших братів-українців визволимо, а ми нашу славну Україну, гей-гей, розвеселимо! ✦ "+
+"Ой у полі ярої пшенички золотистий лан, розпочали стрільці українські з москалями тан. А ми тую ярую пшеничку ізберемо, а ми нашу славну Україну, гей-гей, розвеселимо! ✦ "+
+"Як повіє буйнесенький вітер з широких степів, то прославить по всій Україні січових стрільців. А ми тую стрілецькую славу збережемо, а ми нашу славну Україну, гей-гей, розвеселимо! ✦";
+track.innerHTML=`<span>${song}</span><span aria-hidden="true">${song}</span>`;
+
+let u=1, pos=0, last=0;
+function fit(){
+  u=Math.min(safe.clientWidth/676, safe.clientHeight/1190);
+  document.documentElement.style.setProperty('--u',u+'px');
+}
+fit(); addEventListener('resize',fit);
+// старт із того ж місця, що й на скріншоті
+const r=document.createRange(), t=track.firstChild.firstChild;
+r.setStart(t,0); r.setEnd(t,song.indexOf('авна'));
+pos=r.getBoundingClientRect().width/u+6;
+function tick(now){
+  if(last) pos+=Math.min(now-last,50)*0.09; // швидкість бігучого рядка
+  last=now;
+  const half=track.firstChild.offsetWidth/u;
+  if(half) pos%=half;
+  track.style.transform=`translate3d(${-pos*u}px,0,0)`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// розташування
+const KEY='kalyna-layout', items=['card','photo','ribbon','more','dots','next'];
+let layout={};
+try{layout=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function apply(){
+  items.forEach(id=>{const p=layout[id]||[0,0];$(id).style.setProperty('--dx',p[0]);$(id).style.setProperty('--dy',p[1]);});
+}
+apply();
+let drag=null;
+items.forEach(id=>$(id).addEventListener('pointerdown',e=>{
+  if(!body.classList.contains('edit'))return;
+  e.stopPropagation(); e.preventDefault();
+  drag={id,x:e.clientX,y:e.clientY,start:layout[id]||[0,0]};
+  $(id).setPointerCapture(e.pointerId);
+}));
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  layout[drag.id]=[drag.start[0]+(e.clientX-drag.x)/u, drag.start[1]+(e.clientY-drag.y)/u];
+  apply();
+});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{
+  if(!drag)return; drag=null;
+  try{localStorage.setItem(KEY,JSON.stringify(layout))}catch(e){}
+}));
+
+$('more').onclick=()=>{if(!body.classList.contains('edit'))body.classList.add('open')};
+$('close').onclick=()=>body.classList.remove('open');
+$('move').onclick=()=>{body.classList.remove('open');body.classList.add('edit')};
+$('done').onclick=()=>body.classList.remove('edit');
+$('reset').onclick=()=>{layout={};apply();try{localStorage.removeItem(KEY)}catch(e){}body.classList.remove('open')};
+
+// без масштабування і прокручування
+['gesturestart','gesturechange','dblclick','contextmenu'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
